@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { MailMeow, WebhookVerificationError } from '../../src';
 
-// Same vector as mailmeow-be internal/core/signature_test.go (from the Svix library tests).
+// Test vector from the Svix library tests.
 const secret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
 const id = 'msg_p5jXN8AQM9LWM0D4loKWxJek';
 const ts = '1614265330';
