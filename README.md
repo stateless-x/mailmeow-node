@@ -2,6 +2,10 @@
 
 Node.js SDK for [mailmeow](https://mailmeow.dev), the Resend-compatible email API. Same call shape as Resend, plus automatic idempotency and safe retries. No dependencies; works on Node 18+, Bun, Deno and edge runtimes.
 
+> **Not on npm yet.** Until the first release, use the `resend` package with mailmeow: see [Migrate from Resend](https://docs.mailmeow.dev/en/migrate-from-resend/).
+
+Once it is published:
+
 ```bash
 npm install mailmeow
 ```
@@ -53,5 +57,5 @@ bun install
 bun run check          # typecheck, build, unit tests
 bun run test:contract  # starts its own throwaway stack (Docker + Go), runs the suite against
                        # the real `resend` package and this one, then tears it down
-bun run generate       # regenerate src/generated/api.d.ts from mailmeow-be's OpenAPI
+bun run generate       # regenerate src/generated/api.d.ts from the API's OpenAPI file
 ```
