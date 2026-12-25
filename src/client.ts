@@ -72,7 +72,7 @@ export class MailMeow {
     /**
      * Checks the signature and returns the parsed event. Pure: no network, no I/O.
      * Throws `WebhookVerificationError` for a missing header, a bad or expired
-     * signature (more than 5 minutes from now), or an invalid secret.
+     * signature (more than 5 minutes from now), an invalid secret, or a body that is not JSON.
      */
     verify: (opts: VerifyWebhookOptions): WebhookEvent => verifyWebhook(opts),
   };
@@ -94,7 +94,7 @@ export class MailMeow {
     this.emails = new Emails(this);
   }
 
-  /** @internal Sends one request, retrying 429, 5xx and network errors with the same headers. */
+  /** @internal */
   async request<T>(method: 'GET' | 'POST', path: string, body?: unknown, extraHeaders: Record<string, string> = {}): Promise<Response<T>> {
     const init: RequestInit = {
       method,
