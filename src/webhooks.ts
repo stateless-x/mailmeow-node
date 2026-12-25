@@ -55,6 +55,7 @@ function header(headers: WebhookHeaders, name: string): string | undefined {
 }
 
 function decodeSecret(secret: string): Uint8Array {
+  if (!secret) throw new WebhookVerificationError('Missing webhook secret. Pass the endpoint\'s `whsec_...` signing secret as `secret`.');
   if (!secret.startsWith('whsec_')) throw new WebhookVerificationError('Invalid webhook secret.');
   try {
     const bin = atob(secret.slice('whsec_'.length));

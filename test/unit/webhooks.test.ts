@@ -37,6 +37,11 @@ describe('webhooks.verify', () => {
     expect(() => verifyAt(now + 301_000)).toThrow(WebhookVerificationError);
     expect(() => verifyAt(now - 301_000)).toThrow(WebhookVerificationError);
   });
+  it.each([undefined, null, ''])('says the secret is missing when it is %j', (missing) => {
+    const verify = () => verifyAt(now, { secret: missing });
+    expect(verify).toThrow(WebhookVerificationError);
+    expect(verify).toThrow('Missing webhook secret');
+  });
   it('rejects a tampered body, a wrong signature, a bad secret and missing headers', () => {
     expect(() => verifyAt(now, { payload: '{"test": 1}' })).toThrow('No matching');
     expect(() => verifyAt(now, { headers: { 'svix-id': id, 'svix-timestamp': ts, 'svix-signature': 'v1,AAAA' } })).toThrow('No matching');
