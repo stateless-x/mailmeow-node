@@ -78,11 +78,6 @@ function equal(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/**
- * Checks the signature and returns the parsed event. Pure: no network, no I/O.
- * Throws `WebhookVerificationError` for a missing header, a bad or expired
- * signature (more than 5 minutes from now), or an invalid secret.
- */
 export function verifyWebhook(opts: VerifyWebhookOptions, nowMs: number = Date.now()): WebhookEvent {
   const key = decodeSecret(opts.secret);
   const id = header(opts.headers, 'svix-id') ?? header(opts.headers, 'webhook-id');
@@ -103,7 +98,6 @@ export function verifyWebhook(opts: VerifyWebhookOptions, nowMs: number = Date.n
   message.set(body, prefix.length);
   const expected = toBase64(hmacSha256(key, message));
 
-  // The header can hold several signatures ("v1,abc v1,def") while a secret rotates.
   const ok = sigHeader.split(' ').some((part) => {
     const [version, sig] = part.split(',');
     return version === 'v1' && sig !== undefined && equal(sig, expected);

@@ -2,7 +2,6 @@ import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { MailMeow, WebhookVerificationError } from '../../src';
 
-// Test vector from the Svix library tests.
 const secret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
 const id = 'msg_p5jXN8AQM9LWM0D4loKWxJek';
 const ts = '1614265330';
@@ -11,7 +10,6 @@ const sig = 'v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=';
 
 const meow = new MailMeow('mm_test_x');
 const now = Number(ts) * 1000;
-// verify() reads the clock; pin it for the shared vector.
 const verifyAt = (nowMs: number, over: Record<string, unknown> = {}) => {
   const real = Date.now;
   Date.now = () => nowMs;
