@@ -2,10 +2,6 @@
 
 Node.js SDK for [mailmeow](https://mailmeow.dev), the Resend-compatible email API. Same call shape as Resend, plus automatic idempotency and safe retries. No dependencies; works on Node 18+, Bun, Deno and edge runtimes.
 
-> **Not on npm yet.** Until the first release, use the `resend` package with mailmeow: see [Migrate from Resend](https://docs.mailmeow.dev/en/migrate-from-resend/).
-
-Once it is published:
-
 ```bash
 npm install mailmeow
 ```
@@ -49,6 +45,10 @@ Throws `WebhookVerificationError` when the signature is wrong or older than 5 mi
 ```
 
 Or keep the `resend` package: set `RESEND_BASE_URL=https://api.mailmeow.dev` and use a mailmeow key. `scheduled_at`, `template` and `topic_id` are not supported yet and return `422 validation_error`. Attachments work with `content` (base64, up to 10 MB and 20 files per email); `path` is not supported yet.
+
+## License
+
+[MIT](LICENSE)
 
 ## Develop
 
