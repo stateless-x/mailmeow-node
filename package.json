@@ -1,6 +1,6 @@
 {
   "name": "mailmeow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Send email with mailmeow. Same call shape as Resend, with auto idempotency and safe retries.",
   "license": "MIT",
   "homepage": "https://docs.mailmeow.dev/en/sdk-node/",
