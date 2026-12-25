@@ -47,7 +47,6 @@ export interface ListEmailsOptions {
 }
 
 export interface MailMeowOptions {
-  /** Default: `MAILMEOW_BASE_URL`, then `https://api.mailmeow.dev`. */
   baseUrl?: string;
   fetch?: typeof fetch;
 }
