@@ -103,8 +103,14 @@ export class MailMeow {
     };
     for (let attempt = 0; ; attempt++) {
       let res: globalThis.Response;
+      let text: string;
       try {
         res = await this.fetchImpl(`${this.baseUrl}${path}`, init);
+        if (isRetryable(res.status) && attempt < MAX_RETRIES) {
+          await sleep(retryDelay(attempt, res.headers.get('retry-after')));
+          continue;
+        }
+        text = await res.text();
       } catch {
         if (attempt < MAX_RETRIES) {
           await sleep(retryDelay(attempt, null));
@@ -116,12 +122,7 @@ export class MailMeow {
           headers: null,
         };
       }
-      if (isRetryable(res.status) && attempt < MAX_RETRIES) {
-        await sleep(retryDelay(attempt, res.headers.get('retry-after')));
-        continue;
-      }
       const headers = Object.fromEntries(res.headers.entries());
-      const text = await res.text();
       if (res.ok) {
         try {
           return { data: JSON.parse(text) as T, error: null, headers };

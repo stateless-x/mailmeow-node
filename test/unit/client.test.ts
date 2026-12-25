@@ -18,6 +18,8 @@ function setup(...responses: Array<Response | Error>) {
   });
   return { fetchMock, meow: new MailMeow('mm_test_k', { baseUrl: 'http://api.test/', fetch: fetchMock as unknown as typeof fetch }) };
 }
+const droppedBody = (status: number, headers: Record<string, string> = {}) =>
+  Object.assign(json(status, {}, headers), { text: () => Promise.reject(new TypeError('terminated')) });
 const keyOf = (c: unknown[]) => ((c[1] as RequestInit).headers as Record<string, string>)['Idempotency-Key'];
 
 describe('construction', () => {
@@ -139,6 +141,42 @@ describe('retries', () => {
     const res = await p;
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(res).toMatchObject({ data: null, error: { name: 'application_error', statusCode: null }, headers: null });
+  });
+  it('retries with the same key when the connection drops while the body is read, then succeeds', async () => {
+    const { fetchMock, meow } = setup(droppedBody(200), json(200, { id: 'ok' }));
+    const p = meow.emails.send(payload);
+    await vi.advanceTimersByTimeAsync(499);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await p).toMatchObject({ data: { id: 'ok' }, error: null });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const keys = fetchMock.mock.calls.map(keyOf);
+    expect(keys[0]).toBeTruthy();
+    expect(new Set(keys).size).toBe(1);
+  });
+  it('gives up with the network error result when the body read fails on every try', async () => {
+    const { fetchMock, meow } = setup(droppedBody(200), droppedBody(200), droppedBody(200));
+    const p = meow.emails.send(payload);
+    await vi.advanceTimersByTimeAsync(1499);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await p).toEqual({
+      data: null,
+      error: { statusCode: null, name: 'application_error', message: 'Unable to fetch data. The request could not be resolved.' },
+      headers: null,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const keys = fetchMock.mock.calls.map(keyOf);
+    expect(keys[0]).toBeTruthy();
+    expect(new Set(keys).size).toBe(1);
+  });
+  it('still waits for retry-after when the body of a 429 cannot be read', async () => {
+    const { fetchMock, meow } = setup(droppedBody(429, { 'retry-after': '2' }), json(200, { id: 'ok' }));
+    const p = meow.emails.send(payload);
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect((await p).data).toEqual({ id: 'ok' });
   });
   it('returns the last 5xx error after 2 retries', async () => {
     const { fetchMock, meow } = setup(json(500, boom), json(500, boom), json(500, boom));
