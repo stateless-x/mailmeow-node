@@ -2,7 +2,6 @@ import { hmacSha256 } from './sha256';
 
 export const WEBHOOK_TOLERANCE_SECONDS = 300;
 
-/** Thrown by `webhooks.verify` when the request cannot be trusted. */
 export class WebhookVerificationError extends Error {
   override name = 'WebhookVerificationError';
 }
@@ -12,15 +11,11 @@ export type WebhookHeaders =
   | Record<string, string | string[] | undefined>;
 
 export interface VerifyWebhookOptions {
-  /** The exact request body string. Not re-serialized JSON. */
   payload: string | Uint8Array;
-  /** Request headers: `svix-*` or `webhook-*` (a `Headers` object or a plain object). */
   headers: WebhookHeaders;
-  /** The `whsec_` signing secret. */
   secret: string;
 }
 
-/** Event types listed in docs/user/webhooks.md. */
 export type WebhookEventType =
   | 'email.sent'
   | 'email.delivered'
@@ -78,11 +73,6 @@ function equal(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/**
- * Checks the signature and returns the parsed event. Pure: no network, no I/O.
- * Throws `WebhookVerificationError` for a missing header, a bad or expired
- * signature (more than 5 minutes from now), or an invalid secret.
- */
 export function verifyWebhook(opts: VerifyWebhookOptions, nowMs: number = Date.now()): WebhookEvent {
   const key = decodeSecret(opts.secret);
   const id = header(opts.headers, 'svix-id') ?? header(opts.headers, 'webhook-id');
@@ -103,7 +93,6 @@ export function verifyWebhook(opts: VerifyWebhookOptions, nowMs: number = Date.n
   message.set(body, prefix.length);
   const expected = toBase64(hmacSha256(key, message));
 
-  // The header can hold several signatures ("v1,abc v1,def") while a secret rotates.
   const ok = sigHeader.split(' ').some((part) => {
     const [version, sig] = part.split(',');
     return version === 'v1' && sig !== undefined && equal(sig, expected);

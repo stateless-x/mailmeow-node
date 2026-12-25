@@ -19,7 +19,6 @@ export const stack = {
   mmctl: need('MAILMEOW_CONTRACT_MMCTL'),
 };
 
-/** What both SDKs share. Both return `{ data, error, headers }`. */
 export interface Result<T> {
   data: T | null;
   error: { name: string; message: string; statusCode: number | null } | null;
@@ -70,7 +69,6 @@ export interface Received {
   headers: IncomingMessage['headers'];
 }
 
-/** A local receiver for webhook deliveries; answers 200 to everything. */
 export async function receiver(): Promise<{ url: string; received: Received[]; close(): Promise<void> }> {
   const received: Received[] = [];
   const server: Server = createServer((req, res) => {
@@ -86,8 +84,6 @@ export async function receiver(): Promise<{ url: string; received: Received[]; c
   return {
     url: `http://127.0.0.1:${port}/hook`,
     received,
-    // mailmeow's webhook sender keeps connections open for reuse; close() alone
-    // waits for those idle sockets, so drop them first.
     close: () =>
       new Promise((resolve) => {
         server.close(() => resolve());
@@ -96,7 +92,6 @@ export async function receiver(): Promise<{ url: string; received: Received[]; c
   };
 }
 
-/** `mmctl webhook add` against the contract database only. Returns the whsec_ secret. */
 export function addWebhook(url: string, events: string): string {
   const out = execFileSync(stack.mmctl, ['webhook', 'add', '--org', stack.orgId, '--url', url, '--events', events], {
     env: { PATH: process.env.PATH ?? '', DATABASE_URL: stack.databaseUrl, MAILMEOW_EMAIL_PROVIDER: 'fake', APP_ENV: 'development', WEBHOOK_ALLOW_PRIVATE: 'true' },

@@ -75,9 +75,9 @@ describe('send', () => {
   it('reads an ArrayBuffer from another realm and a Buffer slice with a byte offset', async () => {
     const { fetchMock, meow } = setup(json(200, { id: 'e1' }));
     const foreign = runInNewContext('new ArrayBuffer(3)') as ArrayBuffer;
-    expect(foreign instanceof ArrayBuffer).toBe(false); // the case `instanceof` got wrong
+    expect(foreign instanceof ArrayBuffer).toBe(false);
     new Uint8Array(foreign).set([1, 2, 3]);
-    const slice = Buffer.from([9, 9, 4, 5, 6, 9]).subarray(2, 5); // shares a bigger ArrayBuffer, byteOffset is not 0
+    const slice = Buffer.from([9, 9, 4, 5, 6, 9]).subarray(2, 5);
     await meow.emails.send({
       ...payload,
       attachments: [
@@ -123,9 +123,9 @@ describe('retries', () => {
   it('retries 5xx and 429 with the same key, then succeeds', async () => {
     const { fetchMock, meow } = setup(json(500, boom), json(429, { statusCode: 429, name: 'rate_limit_exceeded', message: 'slow' }, { 'retry-after': '2' }), json(200, { id: 'ok' }));
     const p = meow.emails.send(payload);
-    await vi.advanceTimersByTimeAsync(500); // first backoff
+    await vi.advanceTimersByTimeAsync(500);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    await vi.advanceTimersByTimeAsync(1999); // retry-after: 2s, not the 1s backoff
+    await vi.advanceTimersByTimeAsync(1999);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(1);
     expect((await p).data).toEqual({ id: 'ok' });

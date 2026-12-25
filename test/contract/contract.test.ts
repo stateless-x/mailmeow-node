@@ -37,7 +37,6 @@ describe.each(sdks)('%s package against the API', (name, make) => {
       tags: [{ name: 'k', value: 'v' }],
     });
     expect(STATUSES).toContain(res.data!.last_event);
-    // the worker runs with the fake provider, so the email leaves "queued"
     const settled = await until('last_event to leave queued', async () => {
       const r = await sdk.get(data!.id);
       return r.data!.last_event !== 'queued' ? r.data!.last_event : undefined;
@@ -80,7 +79,6 @@ describe.each(sdks)('%s package against the API', (name, make) => {
 
   it('sends a PDF attachment and lists it on the email, without content', async () => {
     const pdf = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n');
-    // Both clients take a Buffer and send it as base64, as the Resend SDK does.
     const sent = await sdk.send({ ...payload(unique('pdf')), attachments: [{ filename: 'invoice.pdf', content: pdf }] });
     expect(sent.error).toBeNull();
     expect(sent.data?.id).toMatch(UUID);
@@ -139,7 +137,6 @@ describe('webhook signature from a real delivery', () => {
     expect(event.type).toMatch(/^email\.(sent|delivered)$/);
     expect(event.data.email_id).toBe(id);
 
-    // docs/user/migrate-from-resend.md: "your verifier keeps working"
     const h = delivery.headers;
     const viaResend = new Resend('re_unused').webhooks.verify({
       payload: delivery.body,

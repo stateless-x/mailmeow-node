@@ -1,8 +1,3 @@
-// Synchronous SHA-256 and HMAC-SHA256 in plain TypeScript.
-// Why not node:crypto or WebCrypto: node:crypto is missing on some edge
-// runtimes and WebCrypto is async, but webhooks.verify must be a plain function
-// (same shape as docs/user/sdk-node.md). Verified against node:crypto in tests.
-
 const PRIMES = (() => {
   const out: number[] = [];
   for (let n = 2; out.length < 64; n++) if (out.every((p) => n % p !== 0)) out.push(n);
