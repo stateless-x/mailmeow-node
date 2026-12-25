@@ -2,6 +2,7 @@ import { hmacSha256 } from './sha256';
 
 export const WEBHOOK_TOLERANCE_SECONDS = 300;
 
+/** Thrown by `webhooks.verify` when the request cannot be trusted. */
 export class WebhookVerificationError extends Error {
   override name = 'WebhookVerificationError';
 }
@@ -11,11 +12,15 @@ export type WebhookHeaders =
   | Record<string, string | string[] | undefined>;
 
 export interface VerifyWebhookOptions {
+  /** The exact request body string. Not re-serialized JSON. */
   payload: string | Uint8Array;
+  /** Request headers: `svix-*` or `webhook-*` (a `Headers` object or a plain object). */
   headers: WebhookHeaders;
+  /** The `whsec_` signing secret. */
   secret: string;
 }
 
+/** Event types listed in docs/user/webhooks.md. */
 export type WebhookEventType =
   | 'email.sent'
   | 'email.delivered'

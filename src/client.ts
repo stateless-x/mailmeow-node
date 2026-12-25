@@ -68,9 +68,18 @@ const isRetryable = (status: number) => status === 429 || status >= 500;
 
 export class MailMeow {
   readonly emails: Emails;
-  readonly webhooks = { verify: (opts: VerifyWebhookOptions): WebhookEvent => verifyWebhook(opts) };
+  readonly webhooks = {
+    /**
+     * Checks the signature and returns the parsed event. Pure: no network, no I/O.
+     * Throws `WebhookVerificationError` for a missing header, a bad or expired
+     * signature (more than 5 minutes from now), or an invalid secret.
+     */
+    verify: (opts: VerifyWebhookOptions): WebhookEvent => verifyWebhook(opts),
+  };
 
+  /** @internal */
   readonly key: string;
+  /** @internal */
   readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
 
@@ -85,6 +94,7 @@ export class MailMeow {
     this.emails = new Emails(this);
   }
 
+  /** @internal Sends one request, retrying 429, 5xx and network errors with the same headers. */
   async request<T>(method: 'GET' | 'POST', path: string, body?: unknown, extraHeaders: Record<string, string> = {}): Promise<Response<T>> {
     const init: RequestInit = {
       method,
@@ -138,6 +148,7 @@ function parseError(text: string, status: number): ErrorResponse {
 class Emails {
   constructor(private readonly client: MailMeow) {}
 
+  /** `200` means accepted and queued, not delivered. Every call gets an idempotency key unless you pass one. */
   send(payload: SendEmailOptions, options: RequestOptions = {}): Promise<Response<{ id: string }>> {
     return this.client.request('POST', '/emails', sendBody(payload), {
       'Idempotency-Key': options.idempotencyKey ?? randomKey(),
